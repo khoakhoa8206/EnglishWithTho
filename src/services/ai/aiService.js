@@ -224,3 +224,53 @@ export const aiExerciseService = {
     })).filter(question => question.question && question.correct && (question.question_type !== 'multiple_choice' || question.options.includes(question.correct)));
   },
 };
+/** Listening theo trình độ: tạo 1 nhóm câu hỏi dạng IELTS từ transcript (giáo viên duyệt lại trước khi lưu). */
+export const aiListeningService = {
+  async generateGroup({ transcript, type, typeLabel, kind, count = 5, level = 'B1', wordLimit = 'NO MORE THAN TWO WORDS' }) {
+    const shapes = {
+      gap:   `{"title":"(tiêu đề form/ghi chú, có thể rỗng)","questions":[{"prompt":"câu có ___ ở vị trí chỗ trống","answer":"đáp án đúng nguyên văn trong transcript"}]}`,
+      mcq:   `{"questions":[{"prompt":"câu hỏi","options":["...","...","..."],"answer":"A"}]}`,
+      multi: `{"questions":[{"prompt":"Which TWO ...?","options":["...","...","...","...","..."],"answer":"A,C"}]}`,
+      match: `{"options":[{"key":"A","text":"..."},{"key":"B","text":"..."}],"questions":[{"prompt":"mục cần nối","answer":"B"}]}`,
+    };
+    const prompt = `You are an IELTS Listening item writer. Using ONLY information stated in the transcript, write ${count} questions of type "${typeLabel}" for a ${level} (CEFR) learner.
+Rules:
+- Questions must follow the order in which information appears in the transcript.
+- Gap answers must be copied exactly from the transcript and respect the limit: ${wordLimit}.
+- Multiple-choice distractors must be mentioned or plausible but wrong.
+- Matching: give 1-3 more options than questions.
+Return ONLY one valid JSON object, no markdown, in this shape:
+${shapes[kind] || shapes.gap}
+
+Transcript:
+${String(transcript).slice(0, 9000)}`;
+
+    const raw = await callAI(prompt, 3000);
+    const clean = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    const start = clean.indexOf('{');
+    const end = clean.lastIndexOf('}');
+    let obj;
+    try { obj = JSON.parse(clean.slice(start, end + 1).replace(/,\s*([}\]])/g, '$1')); }
+    catch { throw new Error('AI trả về dữ liệu không đúng định dạng. Vui lòng thử lại.'); }
+
+    const questions = (Array.isArray(obj?.questions) ? obj.questions : [])
+      .map(q => ({
+        prompt:  String(q.prompt || '').trim(),
+        answer:  String(q.answer || '').trim(),
+        ...(kind === 'mcq' || kind === 'multi'
+          ? { options: (Array.isArray(q.options) ? q.options : []).map(o => String(o).replace(/^[A-E][.)]\s*/, '').trim()) }
+          : {}),
+      }))
+      .filter(q => q.prompt && q.answer);
+    if (!questions.length) throw new Error('AI chưa tạo được câu hỏi. Vui lòng thử lại.');
+
+    return {
+      type,
+      title: kind === 'gap' ? String(obj.title || '').trim() : '',
+      options: kind === 'match' && Array.isArray(obj.options)
+        ? obj.options.map((o, i) => ({ key: 'ABCDEFGHIJ'[i], text: String(o.text || o).trim() }))
+        : [],
+      questions,
+    };
+  },
+};

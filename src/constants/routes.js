@@ -19,6 +19,7 @@ export const STUDENT_ROUTES = {
   HOMEWORK: '/student/homework',
   VOCABULARY: '/student/vocabulary',
   GRAMMAR: '/student/grammar',
+  LISTENING: '/student/listening',
   SUMMARY: '/student/summary',
   TUITION: '/student/tuition',
   DOCUMENTS: '/student/documents',

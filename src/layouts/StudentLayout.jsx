@@ -28,6 +28,7 @@ const NAV_ITEMS = [
   { to: STUDENT_ROUTES.HOMEWORK,   icon: '📚', label: 'Bài tập' },
   { to: STUDENT_ROUTES.VOCABULARY, icon: '📖', label: 'Từ vựng' },
   { to: STUDENT_ROUTES.GRAMMAR,    icon: '✍️', label: 'Ngữ pháp' },
+  { to: STUDENT_ROUTES.LISTENING,  icon: '🎧', label: 'Listening' },
 ];
 
 // CLEAN-03: Extra links accessible via "Thêm" drawer on mobile

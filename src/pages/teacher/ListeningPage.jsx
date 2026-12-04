@@ -10,6 +10,7 @@ import { studentService } from '../../services/student/studentService';
 import { fileArchiveService } from '../../services/fileArchiveService';
 import FileArchiveDrawer from '../../components/common/FileArchiveDrawer';
 import { convertDocxToHtml, parseListeningHtml, extractAnswerKey } from '../../services/docxParserService';
+import TeacherLevelBank from '../../components/listening/level/TeacherLevelBank';
 
 // ─── Inline: ListeningDocxUploader ───────────────────────────────────────────
 function ListeningDocxUploader({ onExercisesGenerated, onScriptExtracted }) {
@@ -192,6 +193,7 @@ export default function ListeningPage() {
   const [selected,  setSelected]  = useState(null);
   const [showAdd,   setShowAdd]   = useState(false);
   const [showArchive, setShowArchive] = useState(false);
+  const [tab, setTab] = useState('class'); // class = giao bài theo lớp | levels = Listening theo trình độ A1–B2
 
   useEffect(() => { if (teacherId) loadMaterials(); }, [teacherId]);
 
@@ -229,9 +231,9 @@ export default function ListeningPage() {
       <div className="t-topbar">
         <div>
           <h1>Listening</h1>
-          <p>Upload MP3 và script để tạo bài nghe cho học sinh</p>
+          <p>{tab === 'class' ? 'Upload MP3 và script để tạo bài nghe cho học sinh' : 'Ngân hàng bài nghe dạng IELTS theo trình độ A1 – B2'}</p>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        {tab === 'class' && <div style={{ display: 'flex', gap: 10 }}>
           <button
             onClick={() => setShowArchive(true)}
             style={{
@@ -244,10 +246,26 @@ export default function ListeningPage() {
             🗂️ Kho lưu trữ
           </button>
           <button className="t-btn t-btn-primary" onClick={() => setShowAdd(true)}>+ Upload tài liệu</button>
-        </div>
+        </div>}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: selected ? '1fr 1.8fr' : '1fr', gap: 20 }}>
+      <div role="tablist" aria-label="Loại bài Listening" style={{ display: 'flex', gap: 6, marginBottom: 18, borderBottom: '1px solid var(--t-border)', flexWrap: 'wrap' }}>
+        {[['class', '🎧 Giao bài theo lớp'], ['levels', '📚 Listening theo trình độ (A1–B2)']].map(([key, label]) => (
+          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
+            style={{
+              padding: '10px 16px', border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit',
+              fontSize: 13.5, fontWeight: 700, marginBottom: -1,
+              color: tab === key ? 'var(--t-rose)' : 'var(--t-muted)',
+              borderBottom: `2.5px solid ${tab === key ? 'var(--t-pink-500)' : 'transparent'}`,
+            }}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'levels' && <TeacherLevelBank teacherId={teacherId} />}
+
+      {tab === 'class' && <div style={{ display: 'grid', gridTemplateColumns: selected ? '1fr 1.8fr' : '1fr', gap: 20 }}>
         {/* Danh sách */}
         <div className="t-card" style={{ padding: 0 }}>
           {materials.length === 0 ? (
@@ -286,7 +304,7 @@ export default function ListeningPage() {
             onClose={() => setSelected(null)}
           />
         )}
-      </div>
+      </div>}
 
       {showAdd && (
         <AddMaterialModal

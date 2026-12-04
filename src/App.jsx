@@ -27,6 +27,7 @@ import HomePage from '@/pages/student/HomePage';
 import HomeworkPage from '@/pages/student/HomeworkPage';
 import StudentVocabularyPage from '@/pages/student/VocabularyPage';
 import StudentGrammarPage from '@/pages/student/GrammarPage';
+import StudentListeningPage from '@/pages/student/ListeningPage';
 import SummaryPage from '@/pages/student/SummaryPage';
 import StudentTuitionPage from '@/pages/student/TuitionPage';
 import DocumentsPage from '@/pages/student/DocumentsPage';
@@ -88,6 +89,7 @@ export default function App() {
           <Route path="assignment/:id" element={<AssignmentPage />} />
           <Route path="vocabulary" element={<StudentVocabularyPage />} />
           <Route path="grammar" element={<StudentGrammarPage />} />
+          <Route path="listening" element={<StudentListeningPage />} />
           <Route path="summary" element={<SummaryPage />} />
           <Route path="tuition" element={<StudentTuitionPage />} />
           <Route path="documents" element={<DocumentsPage />} />
