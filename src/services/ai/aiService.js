@@ -109,14 +109,14 @@ function splitIntoChunks(text, maxChars) {
 }
 
 // Edge Function bị Supabase kill sau 150s (HTTP 546) → mỗi request ≤ ~30 từ.
-// OpenRouter free chỉ cho 50 request/ngày → không chia nhỏ hơn mức cần.
 const VOCAB_CHUNK_CHARS = 1500;
+const VOCAB_MAX_CHARS = 20000; // ~400 từ
 
 // ─── Vocabulary extraction ────────────────────────────────────────────────────
 export const aiVocabularyService = {
   /** Trả về { words, warning } — warning khác rỗng khi có đoạn bị lỗi (kết quả thiếu). */
   async extractVocabulary(text) {
-    const chunks = splitIntoChunks(text.slice(0, 4000), VOCAB_CHUNK_CHARS);
+    const chunks = splitIntoChunks(text.slice(0, VOCAB_MAX_CHARS), VOCAB_CHUNK_CHARS);
     const results = await Promise.allSettled(chunks.map(chunk => this.extractVocabularyChunk(chunk)));
 
     const failed = results.filter(r => r.status === 'rejected');
@@ -146,7 +146,7 @@ Format EXACTLY like this example:
 [{"word":"leisure","part_of_speech":"noun","ipa":"/ˈleʒ.ər/","meaning_vi":"thời gian rảnh","example":"In my leisure time, I enjoy reading books."},{"word":"go cycling","part_of_speech":"phrase","ipa":"/ɡəʊ ˈsaɪ.klɪŋ/","meaning_vi":"đi đạp xe","example":"We go cycling every weekend."}]
 
 Document:
-${text.slice(0, 4000)}
+${text}
 
 JSON array output:`;
 
