@@ -144,7 +144,14 @@ export const vocabularyService = {
   },
 
   async uploadVocabFile(teacherId, file) {
-    const path = `vocab-uploads/${teacherId}/${Date.now()}_${file.name.replace(/\s/g, '_')}`;
+    // Supabase Storage từ chối key có dấu tiếng Việt → bỏ dấu như teacherDocumentService
+    const safeName = file.name
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/đ/gi, 'd')
+      .replace(/[^a-zA-Z0-9._-]/g, '_')
+      .replace(/_+/g, '_');
+    const path = `vocab-uploads/${teacherId}/${Date.now()}_${safeName}`;
     const { error: upErr } = await supabase.storage.from('materials').upload(path, file);
     if (upErr) throw new Error('Upload thất bại: ' + upErr.message);
     const { data: urlData } = supabase.storage.from('materials').getPublicUrl(path);
